@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-navy: var(--navy);
+  --color-brand-biru: var(--brand-biru);
+  --color-permukaan-sejuk: var(--permukaan-sejuk);
+  --color-permukaan-halus: var(--permukaan-halus);
+  --color-biru-lembut: var(--biru-lembut);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-3xl: calc(var(--radius) + 20px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #181d27;
+  --card: #ffffff;
+  --card-foreground: #0a0d12;
+  --popover: #ffffff;
+  --popover-foreground: #0a0d12;
+  --primary: #0284c7;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f9ff;
+  --secondary-foreground: #00172f;
+  --muted: #f4f5fb;
+  --muted-foreground: #535862;
+  --accent: #f0f9ff;
+  --accent-foreground: #00172f;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: #eaecf0;
+  --input: #d5d9e2;
+  --ring: #0ea5e9;
+  --navy: #00172f;
+  --brand-biru: #0284c7;
+  --permukaan-sejuk: #f4f5fb;
+  --permukaan-halus: #fafafa;
+  --biru-lembut: #f0f9ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #00172f;
+  }
+}
+
+/* Pola grid kotak lembut pada latar bagian hero */
+.latar-grid-hero {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px;
+}
+
+/* Panel gradien biru halus untuk sorotan statistik */
+.panel-gradien-biru {
+  background: radial-gradient(
+      circle at 12% 18%,
+      rgba(56, 189, 248, 0.28) 0%,
+      rgba(240, 249, 255, 0.92) 48%,
+      #f0f9ff 100%
+    );
+}
+
+/* Pastikan notifikasi toast bebas box-shadow */
+[data-sonner-toast] {
+  box-shadow: none !important;
+}
+
+/* Sembunyikan scrollbar horizontal pada bar filter mobile */
+.sembunyikan-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.sembunyikan-scrollbar::-webkit-scrollbar {
+  display: none;
+}
