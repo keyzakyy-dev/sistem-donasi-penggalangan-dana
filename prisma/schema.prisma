@@ -1,0 +1,98 @@
+// Skema Prisma ORM untuk Sistem Donasi & Penggalangan Dana Sosial (Kelompok 5)
+// Seluruh nama tabel, kolom, dan enum menggunakan Bahasa Indonesia sesuai PRD.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum PeranPengguna {
+  ADMIN
+  DONATUR
+}
+
+enum StatusDonasi {
+  MENUNGGU_VERIFIKASI
+  TERVERIFIKASI
+  DITOLAK
+}
+
+model Pengguna {
+  id             Int           @id @default(autoincrement())
+  nama           String        @db.VarChar(100)
+  email          String        @unique @db.VarChar(150)
+  kataSandi      String        @map("kata_sandi") @db.VarChar(255)
+  peran          PeranPengguna @default(DONATUR)
+  dibuatPada     DateTime      @default(now()) @map("dibuat_pada")
+  diperbaruiPada DateTime      @updatedAt @map("diperbarui_pada")
+
+  daftarKampanye Kampanye[]      @relation("AdminKampanye")
+  daftarDonasi   Donasi[]        @relation("DonaturDonasi")
+  daftarKabar    KabarKampanye[] @relation("AdminKabar")
+
+  @@map("pengguna")
+}
+
+model Kampanye {
+  id             Int      @id @default(autoincrement())
+  idAdmin        Int      @map("id_admin")
+  judul          String   @db.VarChar(150)
+  deskripsi      String   @db.Text
+  kategori       String   @db.VarChar(50)
+  targetDana     Decimal  @map("target_dana") @db.Decimal(15, 0)
+  batasWaktu     DateTime @map("batas_waktu")
+  gambarSampul   String   @map("gambar_sampul") @db.VarChar(255)
+  dibuatPada     DateTime @default(now()) @map("dibuat_pada")
+  diperbaruiPada DateTime @updatedAt @map("diperbarui_pada")
+
+  admin        Pengguna        @relation("AdminKampanye", fields: [idAdmin], references: [id], onDelete: Restrict)
+  daftarDonasi Donasi[]
+  daftarKabar  KabarKampanye[]
+
+  @@index([kategori, batasWaktu], map: "idx_kampanye_kategori_batas_waktu")
+  @@index([idAdmin], map: "idx_kampanye_id_admin")
+  @@map("kampanye")
+}
+
+model Donasi {
+  id               Int          @id @default(autoincrement())
+  idKampanye       Int          @map("id_kampanye")
+  idPengguna       Int          @map("id_pengguna")
+  nominal          Decimal      @db.Decimal(15, 0)
+  anonim           Boolean      @default(false)
+  pesanDukungan    String?      @map("pesan_dukungan") @db.Text
+  status           StatusDonasi @default(MENUNGGU_VERIFIKASI)
+  diverifikasiPada DateTime?    @map("diverifikasi_pada")
+  metodeTransfer   String?      @map("metode_transfer") @db.VarChar(60)
+  buktiTransfer    String?      @map("bukti_transfer") @db.VarChar(255)
+  dibuatPada       DateTime     @default(now()) @map("dibuat_pada")
+  diperbaruiPada   DateTime     @updatedAt @map("diperbarui_pada")
+
+  kampanye Kampanye @relation(fields: [idKampanye], references: [id], onDelete: Cascade)
+  pengguna Pengguna @relation("DonaturDonasi", fields: [idPengguna], references: [id], onDelete: Restrict)
+
+  @@index([idKampanye, status], map: "idx_donasi_kampanye_status")
+  @@index([idPengguna, dibuatPada], map: "idx_donasi_pengguna_waktu")
+  @@map("donasi")
+}
+
+model KabarKampanye {
+  id             Int      @id @default(autoincrement())
+  idKampanye     Int      @map("id_kampanye")
+  idAdmin        Int      @map("id_admin")
+  judul          String   @db.VarChar(150)
+  isi            String   @db.Text
+  dibuatPada     DateTime @default(now()) @map("dibuat_pada")
+  diperbaruiPada DateTime @updatedAt @map("diperbarui_pada")
+
+  kampanye Kampanye @relation(fields: [idKampanye], references: [id], onDelete: Cascade)
+  admin    Pengguna @relation("AdminKabar", fields: [idAdmin], references: [id], onDelete: Restrict)
+
+  @@index([idKampanye, dibuatPada], map: "idx_kabar_kampanye_waktu")
+  @@index([idAdmin], map: "idx_kabar_id_admin")
+  @@map("kabar_kampanye")
+}
